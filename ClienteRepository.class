@@ -1,0 +1,90 @@
+package com.Bea.br.services;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.Bea.br.dto.PedidoRequestDTO;
+import com.Bea.br.dto.PedidoResponseDTO;
+import com.Bea.br.entities.Pedido;
+import com.Bea.br.repositories.PedidoRepository;
+
+@Service
+public class PedidoService {
+
+	
+	private final PedidoRepository pedidorepository;
+	
+	@Autowired
+	public PedidoService(PedidoRepository pedidorepository) {
+		this.pedidorepository = pedidorepository;
+	}
+
+	//salvar pedido com validação
+    public PedidoResponseDTO save(PedidoRequestDTO pedido){
+    	
+        if(pedido.getClienteId() == null ){
+            throw new RuntimeException("Pedido precisa de cliente");
+        }
+        if(pedido.getValorTotal() <= 0){
+            throw new RuntimeException("Valor inválido");
+        }
+        
+        Pedido pedidos = new Pedido();
+        pedidos.setDataPedido(pedido.getDataPedido());
+        pedidos.setValorTotal(pedido.getValorTotal());
+        pedidos.setDescricao(pedido.getDescricao());
+      
+        Pedido salvo = pedidorepository.save(pedidos);
+        return new PedidoResponseDTO(
+				salvo.getId(),
+				salvo.getDescricao(),
+				salvo.getValorTotal(),
+				salvo.getDataPedido(),
+				salvo.getCliente()
+				);
+    }
+    
+    //Listar todos os pedidos
+	public List <PedidoResponseDTO>listarDTO(){
+		List<Pedido> pedidos = pedidorepository.findAll();
+		return  pedidos.stream()
+				.map(usuario -> new PedidoResponseDTO(
+				usuario.getId(),
+				usuario.getDescricao(),
+				usuario.getValorTotal(),
+				usuario.getDataPedido(),
+				usuario.getCliente()
+				))
+				.collect(Collectors.toList());				
+	}
+	//update pedido
+	public PedidoResponseDTO update(Long id, PedidoRequestDTO pedido) {
+		Pedido pedidos = pedidorepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Pedido não encontrado"));
+		
+		pedidos.setDescricao(pedido.getDescricao());
+		pedidos.setValorTotal(pedido.getValorTotal());
+		pedidos.setDataPedido(pedido.getDataPedido());
+		
+		Pedido atualizado = pedidorepository.save(pedidos);
+		
+		return new PedidoResponseDTO(
+				atualizado.getId(),
+				atualizado.getDescricao(),
+				atualizado.getValorTotal(),
+				atualizado.getDataPedido(),
+				atualizado.getCliente()
+				);
+	}
+	
+	//deletar
+      public void deletar(Long id) {
+		  if (!pedidorepository.existsById(id)) {			
+			throw new RuntimeException("Pedido não encontrado");
+			
+		  }
+      }
+}

@@ -1,0 +1,12 @@
+package com.Bea.br.repositories;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.Bea.br.entities.Cliente;
+
+public interface ClienteRepository  extends JpaRepository<Cliente, Long>{
+	Optional<Cliente> findByName(String nome);
+
+}
